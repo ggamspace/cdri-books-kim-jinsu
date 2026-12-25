@@ -1,0 +1,270 @@
+.searchTools {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: min(100%, 568px);
+  margin: 0 0 24px;
+}
+
+.searchField {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.generalSearch {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  border-radius: 25px;
+  background: var(--light-gray);
+  padding: 0 12px;
+  gap: 8px;
+}
+
+.hasHistory .generalSearch {
+  border-radius: 25px 25px 0 0;
+}
+
+.generalSearch input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 8px 3px;
+  min-width: 0;
+}
+
+.generalSearch:has(input:focus-visible) svg {
+  color: var(--blue);
+}
+
+.generalSearch input:focus-visible {
+  outline: none;
+  caret-color: var(--blue);
+}
+
+.advancedTrigger {
+  align-self: flex-start;
+  margin-top: 8px;
+  min-width: 72px;
+  min-height: 35px;
+  padding: 6px 9px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--text-subtitle);
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.advancedTrigger:hover {
+  background: var(--light-gray);
+}
+
+.advancedTrigger:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.advancedTrigger[data-applied='true'] {
+  color: var(--blue-hover);
+  background: color-mix(in srgb, var(--blue) 9%, var(--white));
+  border-color: var(--blue);
+}
+
+.advancedTrigger[aria-expanded='true'] {
+  background: var(--blue);
+  color: var(--white);
+  border-color: var(--blue);
+}
+
+.history {
+  position: absolute;
+  width: 100%;
+  top: 100%;
+  margin: 0;
+  padding: 0 23px 16px 50px;
+  list-style: none;
+  color: var(--text-subtitle);
+  background: var(--light-gray);
+  border-radius: 0 0 25px 25px;
+}
+
+.history li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  min-height: 40px;
+}
+
+.closeIcon {
+  color: var(--black);
+}
+
+.historySearch {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 6px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historySearch:focus-visible,
+.historySearch:hover {
+  color: var(--blue-hover);
+}
+
+.advancedPanel {
+  z-index: 3;
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(360px, 100%);
+  padding: 40px 24px 36px;
+  background: var(--white);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 12%);
+  border-radius: var(--radius);
+}
+
+.advancedClose {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: var(--icon);
+}
+
+.advancedFields {
+  --select-width: min(100px, 44%);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--select-width) minmax(0, 1fr);
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.targetTrigger,
+.advancedFields input {
+  appearance: none;
+  background: var(--white);
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 4px 8px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.targetSelect {
+  position: relative;
+}
+
+.targetTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 12px;
+  font-weight: 700;
+}
+
+.advancedFields :is(input, .targetTrigger):focus,
+.targetTrigger[aria-expanded='true'] {
+  outline: none;
+  border-bottom-color: var(--blue);
+}
+
+.targetTrigger[aria-expanded='true'] > svg {
+  color: var(--blue);
+}
+
+.targetOptions {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--white);
+  border: 1px solid var(--light-gray);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgb(34 34 34 / 14%);
+}
+
+.targetOptions button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.targetOptions [aria-pressed='true'] {
+  color: var(--blue-hover);
+  font-weight: 700;
+}
+
+.targetOptions [aria-pressed='true']::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  margin: 0 3px 3px 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.targetOptions button:hover,
+.targetOptions button:focus-visible {
+  background: color-mix(in srgb, var(--blue) 9%, var(--white));
+}
+
+.advancedPanel > button[type='submit'] {
+  width: 100%;
+  min-height: 36px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (min-width: 1120px) {
+  .advancedPanel {
+    right: -146px;
+  }
+}
+
+@media (max-width: 530px) {
+  .searchTools {
+    gap: 8px;
+  }
+  .generalSearch {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .generalSearch input {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .advancedTrigger {
+    transition:
+      background-color 150ms,
+      transform 120ms;
+  }
+}

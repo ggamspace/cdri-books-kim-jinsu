@@ -1,0 +1,14 @@
+.chevron {
+  flex: none;
+  color: var(--icon);
+}
+
+[aria-expanded='true'] > .chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chevron {
+    transition: transform 160ms ease-out;
+  }
+}

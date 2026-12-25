@@ -1,0 +1,14 @@
+.resultMessage {
+  text-align: center;
+  margin: 85px auto 0;
+  color: var(--text-secondary);
+}
+
+.resultMessage > button {
+  min-width: 110px;
+}
+
+.pagingStatus {
+  text-align: center;
+  color: var(--text-secondary);
+}

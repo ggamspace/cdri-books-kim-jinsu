@@ -1,0 +1,56 @@
+.count {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  margin: 0;
+  font-size: 16px;
+}
+
+.count > span:first-child {
+  white-space: nowrap;
+}
+
+.searchCondition {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.count strong {
+  color: var(--blue);
+  font-weight: 500;
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  margin-top: 115px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.emptyState p {
+  margin: 0;
+  line-height: 24px;
+}
+
+/* The desktop artwork is centered 29px to the right of the list midpoint. */
+@media (min-width: 1008px) {
+  .emptyState {
+    margin-top: var(--empty-state-gap, 149px);
+    padding-inline-start: 58px;
+  }
+}
+
+@media (max-width: 530px) {
+  .emptyState {
+    margin-top: 80px;
+  }
+}
