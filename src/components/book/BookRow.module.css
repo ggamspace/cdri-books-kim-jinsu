@@ -104,7 +104,9 @@
 }
 
 .purchaseDetails dl {
-  margin: 0 0 24px;
+  display: grid;
+  row-gap: 9px;
+  margin: 5px 0 24px;
 }
 
 .purchaseDetails dl div {
@@ -112,7 +114,6 @@
   gap: 8px;
   align-items: baseline;
   justify-content: flex-end;
-  margin: 5px 0;
 }
 
 .purchaseDetails dt {
@@ -274,6 +275,5 @@
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(-3px);
   }
 }

@@ -11,8 +11,8 @@ export function SearchIcon() {
       stroke="currentColor"
       strokeWidth="2.2"
     >
-      <circle cx="10.5" cy="10.5" r="8" />
-      <path d="m16.5 16.5 5 5" strokeLinecap="round" />
+      <circle cx="10" cy="11" r="7.5" />
+      <path d="m15.5 16.5 4.5 4.5" strokeLinecap="round" />
     </svg>
   )
 }
@@ -72,11 +72,15 @@ export function HeartIcon({ filled }: { filled: boolean }) {
 export function EmptyBookIcon() {
   return (
     <svg aria-hidden="true" width="80" height="80" viewBox="0 0 80 80" fill="none">
-      <circle cx="40" cy="40" r="40" fill="#72C5CB" />
-      <path fill="#263B52" d="M24 19h6l-3 41h-5c-3 0-5-2-5-6l4-32c.2-2 1-3 3-3Z" />
-      <path fill="#FFD34C" d="M28 19h26c1.1 0 1.8.8 2 2l6 27c.2 1-.5 1.6-1.5 1.6H25L28 19Z" />
-      <path fill="#FFF" d="M23 49h37c-1.3 2.4-1.3 6.2 0 9H23c-4.4 0-4.4-9 0-9Z" />
-      <path fill="#FFD34C" d="M25 58h36a1 1 0 1 1 0 2H25v-2Z" />
+      <circle cx="40" cy="40" r="40" fill="#71C7CD" />
+      <path fill="#2A4A60" d="M25 18.5h4L26 61.5h-4c-5 0-5.5-8-3.8-12.5l3.2-27.5q.3-3 3.6-3Z" />
+      <path fill="#FFCE3B" d="M28 18.5h27.5L62.5 49H26.25ZM26 59.5h36.5v2H25.75Z" />
+      <path fill="#FFF" d="M22 49h39.5q-2.5 5.4 0 10.8H22c-4 0-4-10.8 0-10.8Z" />
+      <path
+        stroke="#E6EBEF"
+        strokeWidth=".35"
+        d="M20 51h41 M19.5 52.2h41 M19 53.4h41.5 M19 54.6h41.5 M19 55.8h41.5 M19.5 57h41 M20 58.2h41"
+      />
     </svg>
   )
 }

@@ -20,6 +20,14 @@
   color: #000;
 }
 
+.siteHeader[data-page='favorites'] nav {
+  color: #3a3a3a;
+}
+
+.siteHeader[data-page='favorites'] nav a[aria-current] {
+  color: #1b1b1b;
+}
+
 .siteHeader nav {
   display: flex;
   gap: clamp(22px, 3.8vw, 56px);
@@ -37,7 +45,7 @@
   position: absolute;
   content: '';
   bottom: 3px;
-  height: 2px;
+  height: 1px;
   left: 0;
   right: 0;
   background: var(--blue);
