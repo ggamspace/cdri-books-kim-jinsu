@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { usePageActive } from '../components/common/PageSection'
 import { PAGE_SIZE, type Book } from '../books'
-import { BookList, type BookActions } from '../components/book/BookList'
-import { Count, EmptyState } from '../components/common/ResultSummary'
-import { LoadMore } from '../components/common/LoadMore'
+import { BookList, type BookActions } from '../components/book/BookList/BookList'
+import { Count, EmptyState } from '../components/common/ResultSummary/ResultSummary'
+import { LoadMore } from '../components/common/LoadMore/LoadMore'
 
 export function FavoritesPage({ books, favorites, onToggle }: BookActions & { books: Book[] }) {
   const active = usePageActive()

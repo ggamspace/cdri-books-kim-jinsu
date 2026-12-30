@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { IconButton } from './Button'
+import { IconButton } from '../Button/Button'
+import styles from './BackToTop.module.css'
 
 const SHOW_AFTER_PX = 500
 
-export function BackToTop({ className }: { className: string }) {
+export function BackToTop() {
   const [visible, setVisible] = useState(() => window.scrollY >= SHOW_AFTER_PX)
 
   useEffect(() => {
@@ -17,7 +18,7 @@ export function BackToTop({ className }: { className: string }) {
   if (!visible) return null
   return (
     <IconButton
-      className={className}
+      className={styles.backToTop}
       aria-label="맨 위로 이동"
       title="맨 위로 이동"
       onClick={() => {

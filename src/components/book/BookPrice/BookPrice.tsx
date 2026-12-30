@@ -1,6 +1,6 @@
-import type { Book } from '../../books'
-import { formatPrice } from '../../utils/format'
-import styles from './BookRow.module.css'
+import type { Book } from '../../../books'
+import { formatPrice } from '../../../utils/format'
+import styles from './BookPrice.module.css'
 
 export function BookPrice({ book, detailed = false }: { book: Book; detailed?: boolean }) {
   const displayPrice = formatPrice(book.salePrice ?? book.price)
@@ -8,7 +8,7 @@ export function BookPrice({ book, detailed = false }: { book: Book; detailed?: b
 
   if (!detailed) return <strong className={styles.rowPrice}>{displayPrice}</strong>
   return (
-    <dl>
+    <dl className={styles.details}>
       {discounted && (
         <div>
           <dt>원가</dt>

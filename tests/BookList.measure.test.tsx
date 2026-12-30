@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { BookList } from '../src/components/book/BookList'
+import { BookList } from '../src/components/book/BookList/BookList'
 
 function median(values: number[]) {
   return Number(values.sort((a, b) => a - b)[Math.floor(values.length / 2)].toFixed(2))

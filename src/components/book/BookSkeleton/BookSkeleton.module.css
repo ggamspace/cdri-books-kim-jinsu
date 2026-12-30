@@ -1,0 +1,67 @@
+.list {
+  composes: list from '../bookLayout.module.css';
+}
+
+.skeleton {
+  composes: row from '../bookLayout.module.css';
+}
+
+.skeleton > span {
+  display: block;
+  border-radius: var(--radius);
+  background: var(--light-gray);
+}
+
+.cover {
+  composes: cover from '../bookLayout.module.css';
+}
+
+.skeleton > .cover {
+  border-radius: 2px;
+}
+
+.identity {
+  composes: identity from '../bookLayout.module.css';
+  width: min(80%, 290px);
+  height: 18px;
+}
+
+.price {
+  composes: price from '../bookLayout.module.css';
+  width: 64px;
+  height: 16px;
+  justify-self: center;
+}
+
+.purchase {
+  composes: purchase from '../bookLayout.module.css';
+}
+
+.toggle {
+  composes: toggle from '../bookLayout.module.css';
+}
+
+.purchase,
+.toggle {
+  height: var(--control-height);
+}
+
+@media (max-width: 760px) {
+  .purchase,
+  .toggle {
+    height: 36px;
+    min-width: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: pulse 1.15s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}

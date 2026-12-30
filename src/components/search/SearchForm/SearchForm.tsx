@@ -1,12 +1,12 @@
 import { useId, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
-import { MAX_QUERY_LENGTH } from '../../books'
-import type { BookSearch, SearchTarget } from '../../books'
+import { MAX_QUERY_LENGTH } from '../../../books'
+import type { BookSearch, SearchTarget } from '../../../books'
 
-import { Button, IconButton } from '../common/Button'
-import { CloseIcon, SearchIcon } from '../common/Icons'
-import { SearchHistory } from './SearchHistory'
-import { TargetSelect } from './TargetSelect'
+import { Button, IconButton } from '../../common/Button/Button'
+import { CloseIcon, SearchIcon } from '../../common/Icons/Icons'
+import { SearchHistory } from '../SearchHistory/SearchHistory'
+import { TargetSelect } from '../TargetSelect/TargetSelect'
 import styles from './SearchForm.module.css'
 
 type SearchFormProps = {
@@ -162,6 +162,7 @@ export function SearchForm({
             <TargetSelect value={target} onChange={setTarget} />
             <input
               autoFocus
+              className={styles.advancedInput}
               aria-label="상세 검색어"
               maxLength={MAX_QUERY_LENGTH}
               placeholder="검색어 입력"

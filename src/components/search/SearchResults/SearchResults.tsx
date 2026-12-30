@@ -1,10 +1,10 @@
-import type { useBookSearch } from '../../hooks/useBookSearch'
-import { formatCount } from '../../utils/format'
-import { BookList, type BookActions } from '../book/BookList'
-import { BookSkeleton } from '../book/BookSkeleton'
-import { Button } from '../common/Button'
-import { EmptyState } from '../common/ResultSummary'
-import { LoadMore } from '../common/LoadMore'
+import type { useBookSearch } from '../../../hooks/useBookSearch'
+import { formatCount } from '../../../utils/format'
+import { BookList, type BookActions } from '../../book/BookList/BookList'
+import { BookSkeleton } from '../../book/BookSkeleton/BookSkeleton'
+import { Button } from '../../common/Button/Button'
+import { EmptyState } from '../../common/ResultSummary/ResultSummary'
+import { LoadMore } from '../../common/LoadMore/LoadMore'
 import styles from './SearchResults.module.css'
 
 export function SearchResults({

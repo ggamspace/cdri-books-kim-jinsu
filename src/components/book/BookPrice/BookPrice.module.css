@@ -1,0 +1,58 @@
+.rowPrice {
+  composes: price from '../bookLayout.module.css';
+  line-height: 26px;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 18px;
+  padding-right: 48px;
+}
+
+.details {
+  display: grid;
+  row-gap: 9px;
+  margin: 5px 0 24px;
+}
+
+.details div {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: flex-end;
+}
+
+.details dt {
+  font-size: 10px;
+  color: var(--text-subtitle);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.details s {
+  font-weight: 400;
+}
+
+.details strong {
+  font-size: 18px;
+}
+
+@media (max-width: 960px) {
+  .rowPrice {
+    padding-right: 12px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .rowPrice {
+    padding-right: 4px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 530px) {
+  .rowPrice {
+    padding-right: 0;
+  }
+}

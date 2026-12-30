@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { Book } from '../../books'
-import { safeLink } from '../../utils/safeLink'
-import { HeartIcon } from '../common/Icons'
+import type { Book } from '../../../books'
+import { safeLink } from '../../../utils/safeLink'
+import { HeartIcon } from '../../common/Icons/Icons'
 import styles from './BookCover.module.css'
 
 export function BookCover({

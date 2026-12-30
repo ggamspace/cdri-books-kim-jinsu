@@ -1,10 +1,10 @@
 import { memo, useId } from 'react'
-import type { Book } from '../../books'
-import { safeLink } from '../../utils/safeLink'
-import { Button, ButtonLink } from '../common/Button'
-import { Chevron } from '../common/Icons'
-import { BookCover } from './BookCover'
-import { BookPrice } from './BookPrice'
+import type { Book } from '../../../books'
+import { safeLink } from '../../../utils/safeLink'
+import { Button, ButtonLink } from '../../common/Button/Button'
+import { Chevron } from '../../common/Icons/Icons'
+import { BookCover } from '../BookCover/BookCover'
+import { BookPrice } from '../BookPrice/BookPrice'
 import styles from './BookRow.module.css'
 
 function PurchaseLink({ book }: { book: Book }) {
@@ -79,7 +79,7 @@ export const BookRow = memo(function BookRow({
             <h4>책 소개</h4>
             <p>{book.contents || '책 소개가 없습니다.'}</p>
           </div>
-          <div className={styles.purchaseDetails}>
+          <div>
             <BookPrice book={book} detailed />
             <PurchaseLink book={book} />
           </div>

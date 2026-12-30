@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { useBookWindow } from '../../hooks/useBookWindow'
-import type { Book, BookSearch } from '../../books'
-import { BookRow } from './BookRow'
+import { useBookWindow } from '../../../hooks/useBookWindow'
+import type { Book, BookSearch } from '../../../books'
+import { BookRow } from '../BookRow/BookRow'
 import styles from './BookList.module.css'
 
 export type BookActions = { favorites: ReadonlySet<string>; onToggle: (book: Book) => void }

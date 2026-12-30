@@ -1,7 +1,5 @@
 .bookList {
-  margin: 36px 0 0;
-  padding: 0;
-  list-style: none;
+  composes: list from '../bookLayout.module.css';
 }
 
 .virtualList {
@@ -12,10 +10,4 @@
 .virtualList > li {
   position: absolute;
   inset: 0 0 auto;
-}
-
-@media (max-width: 530px) {
-  .bookList {
-    margin-top: 20px;
-  }
 }

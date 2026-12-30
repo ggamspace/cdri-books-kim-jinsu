@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
-import { TARGET_LABELS, type SearchTarget } from '../../books'
-import { Chevron } from '../common/Icons'
-import styles from './SearchForm.module.css'
+import { TARGET_LABELS, type SearchTarget } from '../../../books'
+import { Chevron } from '../../common/Icons/Icons'
+import styles from './TargetSelect.module.css'
 
 const targets = Object.keys(TARGET_LABELS) as SearchTarget[]
 

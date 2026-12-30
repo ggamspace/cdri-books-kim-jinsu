@@ -1,7 +1,7 @@
-import { TARGET_LABELS, type BookSearch } from '../../books'
-import { IconButton } from '../common/Button'
-import { CloseIcon } from '../common/Icons'
-import styles from './SearchForm.module.css'
+import { TARGET_LABELS, type BookSearch } from '../../../books'
+import { IconButton } from '../../common/Button/Button'
+import { CloseIcon } from '../../common/Icons/Icons'
+import styles from './SearchHistory.module.css'
 
 function historyLabel(search: BookSearch) {
   return search.target ? `${TARGET_LABELS[search.target]} · ${search.query}` : search.query

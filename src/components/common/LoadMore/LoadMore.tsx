@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Button } from './Button'
-import { usePageActive } from './PageSection'
+import { Button } from '../Button/Button'
+import { usePageActive } from '../PageSection'
 import styles from './LoadMore.module.css'
 
 export function LoadMore({ onLoad }: { onLoad: () => void }) {

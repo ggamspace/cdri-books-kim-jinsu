@@ -1,19 +1,13 @@
 .bookRow {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) minmax(130px, auto) repeat(2, var(--action-width));
-  align-items: center;
-  gap: 8px;
-  min-height: var(--row-height);
-  padding: 14px 16px 14px 48px;
-  border-bottom: 1px solid var(--line);
+  composes: row from '../bookLayout.module.css';
 }
 
 .bookIdentity {
+  composes: identity from '../bookLayout.module.css';
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  min-width: 0;
 }
 
 .bookIdentity h3,
@@ -37,20 +31,16 @@
   color: var(--text-subtitle);
 }
 
-.rowPrice {
-  line-height: 26px;
-  text-align: right;
-  white-space: nowrap;
-  font-size: 18px;
-  padding-right: 48px;
+.rowPurchase {
+  composes: purchase from '../bookLayout.module.css';
 }
 
-.rowPurchase .purchase {
+.purchase {
   width: 100%;
 }
 
 .detailsToggle {
-  grid-column: 5;
+  composes: toggle from '../bookLayout.module.css';
 }
 
 .bookRow.expanded {
@@ -99,40 +89,6 @@
   line-height: 16px;
 }
 
-.purchaseDetails strong {
-  font-size: 18px;
-}
-
-.purchaseDetails dl {
-  display: grid;
-  row-gap: 9px;
-  margin: 5px 0 24px;
-}
-
-.purchaseDetails dl div {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  justify-content: flex-end;
-}
-
-.purchaseDetails dt {
-  font-size: 10px;
-  color: var(--text-subtitle);
-}
-
-.purchaseDetails dd {
-  margin: 0;
-}
-
-.purchaseDetails s {
-  font-weight: 400;
-}
-
-.purchaseDetails .purchase {
-  width: 100%;
-}
-
 @media (min-width: 961px) {
   .expanded .bookIdentity {
     padding-top: 16px;
@@ -140,14 +96,6 @@
 }
 
 @media (max-width: 960px) {
-  .rowPrice {
-    padding-right: 12px;
-    font-size: 16px;
-  }
-  .bookRow {
-    grid-template-columns: 68px minmax(0, 1fr) auto repeat(2, var(--action-width));
-    padding-left: 16px;
-  }
   .bookRow.expanded {
     grid-template-columns: minmax(130px, 24%) minmax(0, 1fr) var(--action-width);
     gap: 16px 20px;
@@ -163,14 +111,6 @@
   .description p {
     font-size: 13px;
     line-height: 1.6;
-  }
-  .bookRow {
-    padding-left: 8px;
-    grid-template-columns: 60px minmax(0, 1fr) auto 90px 90px;
-  }
-  .rowPrice {
-    padding-right: 4px;
-    font-size: 14px;
   }
   .bookRow :is(.purchase, .detailsToggle) {
     min-height: 40px;
@@ -189,26 +129,9 @@
 }
 
 @media (max-width: 530px) {
-  .bookRow {
-    grid-template-columns: 53px minmax(0, 1fr) auto auto;
-    padding-inline: 4px;
-  }
   .bookIdentity {
-    grid-column: 2 / 4;
     flex-flow: column nowrap;
     align-items: stretch;
-  }
-  .rowPrice {
-    grid-column: 4;
-    grid-row: 1;
-    padding-right: 0;
-    font-size: 14px;
-  }
-  .rowPurchase {
-    grid-column: 3;
-  }
-  .detailsToggle {
-    grid-column: 4;
   }
   .bookRow :is(.purchase, .detailsToggle) {
     min-height: 36px;
@@ -223,52 +146,9 @@
   }
 }
 
-.skeleton > span {
-  display: block;
-  border-radius: var(--radius);
-  background: var(--light-gray);
-}
-
-.skeleton > span:first-child {
-  border-radius: 2px;
-}
-
-.skeleton .bookIdentity {
-  width: min(80%, 290px);
-  height: 18px;
-}
-
-.skeleton .rowPrice {
-  width: 64px;
-  height: 16px;
-  justify-self: center;
-}
-
-.skeleton .rowPurchase,
-.skeleton .detailsToggle {
-  height: var(--control-height);
-}
-
-@media (max-width: 760px) {
-  .skeleton .rowPurchase,
-  .skeleton .detailsToggle {
-    height: 36px;
-    min-width: 72px;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .skeleton {
-    animation: pulse 1.15s ease-in-out infinite alternate;
-  }
   .bookDetails {
     animation: reveal 160ms ease-out;
-  }
-}
-
-@keyframes pulse {
-  to {
-    opacity: 0.45;
   }
 }
 

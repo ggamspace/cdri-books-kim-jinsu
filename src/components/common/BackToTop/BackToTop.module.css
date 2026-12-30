@@ -1,0 +1,18 @@
+.backToTop {
+  position: fixed;
+  z-index: 2;
+  right: max(16px, calc(50% - 560px));
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text-primary);
+  box-shadow: 0 4px 16px rgb(34 34 34 / 14%);
+}
+
+.backToTop:is(:hover, :focus-visible) {
+  color: var(--blue-hover);
+  border-color: var(--blue);
+}

@@ -1,8 +1,6 @@
 .bookCover {
+  composes: cover from '../bookLayout.module.css';
   position: relative;
-  width: 48px;
-  height: 68px;
-  justify-self: start;
   background: var(--light-gray);
 }
 
@@ -79,9 +77,6 @@
 }
 
 @media (max-width: 530px) {
-  .bookCover {
-    grid-row: 1 / 3;
-  }
   .expanded .favoriteButton {
     right: 0;
     top: 0;

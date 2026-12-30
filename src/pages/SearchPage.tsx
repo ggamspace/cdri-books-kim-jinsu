@@ -1,8 +1,8 @@
 import { TARGET_LABELS } from '../books'
-import type { BookActions } from '../components/book/BookList'
-import { Count } from '../components/common/ResultSummary'
-import { SearchForm } from '../components/search/SearchForm'
-import { SearchResults } from '../components/search/SearchResults'
+import type { BookActions } from '../components/book/BookList/BookList'
+import { Count } from '../components/common/ResultSummary/ResultSummary'
+import { SearchForm } from '../components/search/SearchForm/SearchForm'
+import { SearchResults } from '../components/search/SearchResults/SearchResults'
 import { useBookSearch } from '../hooks/useBookSearch'
 import { useSearchHistory } from '../hooks/useSearchHistory'
 

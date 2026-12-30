@@ -1,0 +1,21 @@
+:root {
+  /* Figma Style · 753:96 */
+  --blue: #4880ee;
+  --red: #e84119;
+  --gray: #dadada;
+  --light-gray: #f2f4f6;
+  --white: #fff;
+  --black: #222;
+  --text-title: #1c1f26;
+  --text-primary: #343c49;
+  --text-secondary: #6d7582;
+  --text-subtitle: #8d94a0;
+
+  --icon: #b1b8c0;
+  --line: #d2d6da;
+  --blue-hover: color-mix(in srgb, var(--blue), var(--black) 16%);
+  --radius: 8px;
+  --control-height: 48px;
+  --row-height: 100px;
+  --action-width: 115px;
+}

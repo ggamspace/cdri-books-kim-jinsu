@@ -1,6 +1,6 @@
 import { PageSection } from './components/common/PageSection'
 import { usePageNavigation } from './hooks/usePageNavigation'
-import { BackToTop } from './components/common/BackToTop'
+import { BackToTop } from './components/common/BackToTop/BackToTop'
 import { FavoritesPage } from './pages/FavoritesPage'
 import { SearchPage } from './pages/SearchPage'
 import { useFavorites } from './hooks/useFavorites'
@@ -35,7 +35,7 @@ export function App() {
           <FavoritesPage books={saved} favorites={favorites} onToggle={toggleFavorite} />
         </PageSection>
       </main>
-      <BackToTop className={styles.backToTop} />
+      <BackToTop />
     </>
   )
 }
