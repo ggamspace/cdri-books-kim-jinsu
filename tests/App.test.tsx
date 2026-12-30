@@ -3,6 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
 import { App } from '../src/App'
+import { FavoritesProvider } from '../src/components/book/FavoritesProvider'
 import { BookList } from '../src/components/book/BookList/BookList'
 import type { Book } from '../src/books'
 import { FAVORITES_KEY } from '../src/storage'
@@ -187,6 +188,23 @@ test('한 번에 한 권의 상세만 열고 구매는 새 탭에서 진행한�
   expect(link.getAttribute('href')).toBe('https://example.com/books/2')
 })
 
+test('찜 화면에서 해제하면 검색 결과의 하트만 바뀌고 상세보기는 유지된다', async () => {
+  const { user, request, search } = start()
+  request.mockResolvedValueOnce(page([book('1')]))
+  await search('소설')
+  await user.click(await screen.findByRole('button', { name: '상세보기' }))
+  await user.click(screen.getByRole('button', { name: '도서 1 찜하기', pressed: false }))
+
+  await user.click(screen.getByRole('link', { name: '내가 찜한 책' }))
+  await user.click(screen.getByRole('button', { name: '도서 1 찜하기', pressed: true }))
+  expect(screen.getByText('찜한 책이 없습니다.')).toBeTruthy()
+
+  await user.click(screen.getByRole('link', { name: '도서 검색' }))
+  expect(screen.getByRole('button', { name: '도서 1 찜하기', pressed: false })).toBeTruthy()
+  expect(screen.getByText('소개 1')).toBeTruthy()
+  expect(request).toHaveBeenCalledTimes(1)
+})
+
 test('찜 당시 가격은 재검색과 앱 재시작 뒤에도 보존된다', async () => {
   const { user, request, search, unmount } = start()
   request.mockResolvedValueOnce(page([book('1')])).mockResolvedValueOnce(page([book('1', 9000)]))
@@ -299,6 +317,22 @@ test('검색 기록을 Esc로 닫으면 입력한 글자와 포커스가 유지�
   expect(request).toHaveBeenCalledTimes(1)
 })
 
+test('검색 기록을 클릭하면 이전 검색 결과가 다시 표시된다', async () => {
+  const { search, input, user, request } = start()
+  request.mockResolvedValueOnce(page([book('1')])).mockResolvedValueOnce(page([book('2')]))
+  await search('이전 검색')
+  await screen.findByRole('heading', { name: '도서 1' })
+  await search('최근 검색')
+  await screen.findByRole('heading', { name: '도서 2' })
+  await user.click(input)
+  await user.click(screen.getByRole('button', { name: '이전 검색' }))
+
+  await screen.findByRole('heading', { name: '도서 1' })
+  expect((input as HTMLInputElement).value).toBe('이전 검색')
+  expect(screen.queryByRole('list', { name: '검색 기록' })).toBeNull()
+  expect(request).toHaveBeenCalledTimes(2)
+})
+
 test('새 검색은 이전 요청을 취소하고 로딩이 끝나면 새 목록만 보인다', async () => {
   const { search, request } = start()
   request
@@ -328,6 +362,28 @@ test('같은 조건을 다시 제출하면 상세를 닫고 기존 행과 캐시
   expect(screen.queryByText('소개 1')).toBeNull()
   expect(screen.getByRole('heading', { name: '도서 1' }).closest('li')).toBe(row)
   expect(request).toHaveBeenCalledTimes(1)
+})
+
+test('같은 검색을 갱신하다 실패해도 기존 도서를 보여 주고 첫 페이지부터 재시도한다', async () => {
+  const { request, search, user } = start()
+  request
+    .mockResolvedValueOnce(page([book('1')], 2, true))
+    .mockResolvedValueOnce(page([book('2')], 2))
+    .mockRejectedValueOnce(new TypeError('offline'))
+    .mockResolvedValueOnce(page([book('갱신')]))
+  await search('책')
+  await user.click(await screen.findByRole('button', { name: '더 보기' }))
+  await screen.findByRole('heading', { name: '도서 2' })
+  vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
+  await search('책')
+  expect((await screen.findByRole('alert')).textContent).toContain('저장된 결과')
+  expect(screen.getByRole('heading', { name: '도서 1' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: '다시 시도' }))
+  await screen.findByRole('heading', { name: '도서 갱신' })
+  expect(
+    request.mock.calls.map(([url]) => new URL(String(url), location.href).searchParams.get('page')),
+  ).toEqual(['1', '2', '1', '1'])
 })
 
 test('다른 검색을 거쳐 만료된 캐시로 돌아오면 첫 페이지만 갱신한다', async () => {
@@ -523,16 +579,18 @@ test('500권을 받은 목록도 스크롤 위치에 가까운 행만 렌더링�
   vi.stubGlobal('scrollY', 0)
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100)
   const books = Array.from({ length: 500 }, (_, i) => book(String(i + 1)))
-  const { container } = render(
-    <BookList books={books} total={500} favorites={new Set()} onToggle={vi.fn()} />,
-  )
+  const { container } = render(<BookList books={books} total={500} />, {
+    wrapper: FavoritesProvider,
+  })
   expect(screen.getByRole('heading', { name: '도서 1' })).toBeTruthy()
   expect(container.querySelectorAll('li').length).toBeLessThanOrEqual(20)
   vi.stubGlobal('scrollY', 25_000)
   act(() => {
     window.dispatchEvent(new Event('scroll'))
   })
-  expect(screen.getByRole('heading', { name: '도서 251' })).toBeTruthy()
+  const row = screen.getByRole('heading', { name: '도서 251' }).closest('li')
+  expect(row?.getAttribute('aria-posinset')).toBe('251')
+  expect(row?.getAttribute('aria-setsize')).toBe('500')
   expect(screen.queryByRole('heading', { name: '도서 1' })).toBeNull()
   expect(container.querySelectorAll('li').length).toBeLessThanOrEqual(20)
   expect(container.querySelector('ul')?.style.height).toBe('50000px')

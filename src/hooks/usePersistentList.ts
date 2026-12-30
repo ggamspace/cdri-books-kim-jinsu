@@ -17,7 +17,6 @@ export function usePersistentList<T>(key: string, isItem: (value: unknown) => va
     return () => window.removeEventListener('storage', sync)
   }, [key, isItem])
 
-  // Only write local edits. A storage event from another tab should never trigger a write back.
   const update = useCallback(
     (change: (current: T[]) => T[]) => {
       const next = change(latest.current)

@@ -2,18 +2,16 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useBookWindow } from '../../../hooks/useBookWindow'
 import type { Book, BookSearch } from '../../../books'
 import { BookRow } from '../BookRow/BookRow'
+import layout from '../bookLayout.module.css'
 import styles from './BookList.module.css'
 
-export type BookActions = { favorites: ReadonlySet<string>; onToggle: (book: Book) => void }
+type BookListProps = {
+  books: Book[]
+  total: number
+  search?: BookSearch
+}
 
-export function BookList({
-  search,
-  total,
-  books,
-  favorites,
-  onToggle,
-}: BookActions & { books: Book[]; total: number; search?: BookSearch }) {
-  // Each submission closes the details while preserving the rows and their images.
+export function BookList({ books, total, search }: BookListProps) {
   const [expanded, setExpanded] = useState<{ id: string; search?: BookSearch } | null>(null)
   const anchor = useRef<{ row: HTMLElement; top: number } | null>(null)
   const onExpand = useCallback(
@@ -29,7 +27,6 @@ export function BookList({
   const expandedId = expanded?.search === search ? expanded?.id : undefined
   const { listRef, height, rows, measure, setFocusedIndex } = useBookWindow(books, expandedId)
 
-  // Closing a different row above the viewport must not move the clicked book.
   useLayoutEffect(() => {
     const previous = anchor.current
     anchor.current = null
@@ -41,9 +38,7 @@ export function BookList({
   return (
     <ul
       ref={listRef}
-      className={
-        height === undefined ? styles.bookList : `${styles.bookList} ${styles.virtualList}`
-      }
+      className={height === undefined ? styles.list : styles.virtualList}
       style={{ height }}
       onFocus={(event) => {
         const index = event.target.closest('li')?.dataset.index
@@ -55,19 +50,19 @@ export function BookList({
     >
       {rows.map(({ index, offset }) => {
         const book = books[index]
+        const isExpanded = expandedId === book.id
         return (
-          <BookRow
+          <li
             key={book.id}
-            book={book}
-            index={index}
-            setSize={total}
-            measure={measure}
-            offset={offset}
-            saved={favorites.has(book.id)}
-            expanded={expandedId === book.id}
-            onToggle={onToggle}
-            onExpand={onExpand}
-          />
+            ref={measure}
+            className={isExpanded ? layout.expanded : layout.row}
+            data-index={index}
+            aria-setsize={total}
+            aria-posinset={index + 1}
+            style={offset === undefined ? undefined : { transform: `translateY(${offset}px)` }}
+          >
+            <BookRow book={book} expanded={isExpanded} onExpand={onExpand} />
+          </li>
         )
       })}
     </ul>

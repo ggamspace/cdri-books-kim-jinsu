@@ -2,10 +2,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-weight: 500;
   line-height: 24px;
   margin: 0;
-  font-size: 16px;
 }
 
 .count > span:first-child {
@@ -24,7 +22,7 @@
 
 .count strong {
   color: var(--blue);
-  font-weight: 500;
+  font-weight: inherit;
 }
 
 .emptyState {
@@ -41,7 +39,6 @@
   line-height: 24px;
 }
 
-/* The desktop artwork is centered 29px to the right of the list midpoint. */
 @media (min-width: 1008px) {
   .emptyState {
     margin-top: var(--empty-state-gap, 149px);

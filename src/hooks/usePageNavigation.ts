@@ -25,7 +25,6 @@ export function usePageNavigation() {
     }
   }, [])
 
-  // Wait for the destination list to supply its height before restoring the offset.
   useLayoutEffect(() => {
     if (page === previous.current) return
     previous.current = page

@@ -8,7 +8,6 @@ const OVERSCAN = 5
 
 export function useBookWindow(books: Book[], expandedId?: string) {
   const active = usePageActive()
-  // Reconnect after the page has restored its own scroll position in the layout phase.
   const [attached, setAttached] = useState(active)
   useLayoutEffect(() => setAttached(active), [active])
   const listRef = useRef<HTMLUListElement>(null)
@@ -16,7 +15,6 @@ export function useBookWindow(books: Book[], expandedId?: string) {
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
   const enabled = typeof ResizeObserver !== 'undefined'
 
-  // Keep keyboard focus mounted even if the user scrolls with the mouse.
   const rangeExtractor = useCallback(
     (range: Range) => {
       const indexes = defaultRangeExtractor(range)
@@ -29,7 +27,6 @@ export function useBookWindow(books: Book[], expandedId?: string) {
     [focusedIndex],
   )
 
-  // A collapsed book and its open details have different measured heights.
   const getItemKey = useCallback(
     (index: number) => {
       const id = books[index].id
@@ -40,9 +37,7 @@ export function useBookWindow(books: Book[], expandedId?: string) {
 
   const virtualizer = useWindowVirtualizer<HTMLLIElement>({
     enabled,
-    // Detach the window while hidden so zero-height rows never replace measured sizes.
     getScrollElement: () => (active && attached ? window : null),
-    // Read the restored window offset on attachment, never the other tab's initial offset.
     initialOffset: undefined,
     count: books.length,
     getItemKey,

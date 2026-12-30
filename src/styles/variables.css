@@ -1,5 +1,4 @@
 :root {
-  /* Figma Style · 753:96 */
   --blue: #4880ee;
   --red: #e84119;
   --gray: #dadada;
@@ -13,9 +12,8 @@
 
   --icon: #b1b8c0;
   --line: #d2d6da;
+  --blue-tint: color-mix(in srgb, var(--blue) 9%, var(--white));
   --blue-hover: color-mix(in srgb, var(--blue), var(--black) 16%);
   --radius: 8px;
   --control-height: 48px;
-  --row-height: 100px;
-  --action-width: 115px;
 }

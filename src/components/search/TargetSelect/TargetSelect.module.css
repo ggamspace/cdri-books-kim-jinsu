@@ -1,9 +1,8 @@
-.targetSelect {
+.select {
   position: relative;
 }
 
-.targetTrigger {
-  composes: field from '../advancedField.module.css';
+.trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -11,11 +10,11 @@
   font-weight: 700;
 }
 
-.targetTrigger[aria-expanded='true'] > svg {
+.trigger[aria-expanded='true'] > svg {
   color: var(--blue);
 }
 
-.targetOptions {
+.options {
   position: absolute;
   z-index: 1;
   top: calc(100% + 4px);
@@ -30,7 +29,7 @@
   box-shadow: 0 4px 14px rgb(34 34 34 / 14%);
 }
 
-.targetOptions button {
+.options button {
   width: 100%;
   border: 0;
   background: transparent;
@@ -45,12 +44,12 @@
   white-space: nowrap;
 }
 
-.targetOptions [aria-pressed='true'] {
+.options [aria-pressed='true'] {
   color: var(--blue-hover);
   font-weight: 700;
 }
 
-.targetOptions [aria-pressed='true']::after {
+.options [aria-pressed='true']::after {
   content: '';
   width: 5px;
   height: 9px;
@@ -60,7 +59,7 @@
   transform: rotate(45deg);
 }
 
-.targetOptions button:hover,
-.targetOptions button:focus-visible {
-  background: color-mix(in srgb, var(--blue) 9%, var(--white));
+.options button:hover,
+.options button:focus-visible {
+  background: var(--blue-tint);
 }

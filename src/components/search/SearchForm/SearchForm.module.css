@@ -1,4 +1,4 @@
-.searchTools {
+.form {
   position: relative;
   display: flex;
   align-items: flex-start;
@@ -7,14 +7,14 @@
   margin: 0 0 24px;
 }
 
-.searchField {
+.field {
   flex: 1;
   min-width: 0;
   position: relative;
   z-index: 2;
 }
 
-.generalSearch {
+.searchBar {
   display: flex;
   align-items: center;
   height: 50px;
@@ -24,11 +24,12 @@
   gap: 8px;
 }
 
-.hasHistory .generalSearch {
+.withHistory {
+  composes: searchBar;
   border-radius: 25px 25px 0 0;
 }
 
-.generalSearch input {
+.searchBar input {
   width: 100%;
   border: 0;
   background: transparent;
@@ -36,17 +37,16 @@
   min-width: 0;
 }
 
-.generalSearch:has(input:focus-visible) svg {
+.searchBar:has(input:focus-visible) svg {
   color: var(--blue);
 }
 
-.generalSearch input:focus-visible {
+.searchBar input:focus-visible {
   outline: none;
   caret-color: var(--blue);
 }
 
-.advancedTrigger {
-  align-self: flex-start;
+.advancedButton {
   margin-top: 8px;
   min-width: 72px;
   min-height: 35px;
@@ -59,28 +59,28 @@
   font-size: 14px;
 }
 
-.advancedTrigger:hover {
+.advancedButton:hover {
   background: var(--light-gray);
 }
 
-.advancedTrigger:focus-visible {
+.advancedButton:focus-visible {
   outline: none;
   border-color: var(--blue);
 }
 
-.advancedTrigger[data-applied='true'] {
+.advancedButton[data-applied='true'] {
   color: var(--blue-hover);
-  background: color-mix(in srgb, var(--blue) 9%, var(--white));
+  background: var(--blue-tint);
   border-color: var(--blue);
 }
 
-.advancedTrigger[aria-expanded='true'] {
+.advancedButton[aria-expanded='true'] {
   background: var(--blue);
   color: var(--white);
   border-color: var(--blue);
 }
 
-.advancedPanel {
+.panel {
   z-index: 3;
   position: absolute;
   top: calc(100% + 9px);
@@ -92,28 +92,45 @@
   border-radius: var(--radius);
 }
 
-.advancedClose {
+.close {
   position: absolute;
   top: 4px;
   right: 4px;
   color: var(--icon);
 }
 
-.advancedFields {
-  --select-width: min(100px, 44%);
-  position: relative;
+.fields {
   display: grid;
-  grid-template-columns: var(--select-width) minmax(0, 1fr);
+  grid-template-columns: min(100px, 44%) minmax(0, 1fr);
   gap: 4px;
   margin-bottom: 16px;
 }
 
-.advancedInput {
-  composes: field from '../advancedField.module.css';
+.fields input,
+.fields button[aria-expanded] {
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--white);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.fields input {
   padding: 4px 8px;
 }
 
-.advancedPanel > button[type='submit'] {
+.fields input:focus,
+.fields button[aria-expanded]:focus,
+.fields [aria-expanded='true'] {
+  outline: none;
+  border-bottom-color: var(--blue);
+}
+
+.submit {
   width: 100%;
   min-height: 36px;
   font-size: 14px;
@@ -121,28 +138,28 @@
 }
 
 @media (min-width: 1120px) {
-  .advancedPanel {
+  .panel {
     right: -146px;
   }
 }
 
 @media (max-width: 530px) {
-  .searchTools {
+  .form {
     gap: 8px;
   }
-  .generalSearch {
+
+  .searchBar {
     gap: 6px;
     padding-inline: 10px;
   }
-  .generalSearch input {
+
+  .searchBar input {
     font-size: 14px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .advancedTrigger {
-    transition:
-      background-color 150ms,
-      transform 120ms;
+  .advancedButton {
+    transition: background-color 150ms;
   }
 }

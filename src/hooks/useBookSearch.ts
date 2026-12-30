@@ -1,66 +1,56 @@
-import {
-  skipToken,
-  useInfiniteQuery,
-  useQueryClient,
-  type InfiniteData,
-} from '@tanstack/react-query'
-import { useCallback, useMemo, useState } from 'react'
-import { fetchBookPage } from '../api/books'
-import { sameSearch, uniqueBooks, type BookPage, type BookSearch } from '../books'
-
-const FRESH_FOR_MS = 60_000
-const bookKey = (search?: BookSearch) => ['books', search?.query, search?.target] as const
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
+import { bookSearchOptions, BOOK_STALE_TIME } from '../api/books'
+import { sameSearch, type BookSearch } from '../books'
 
 export function useBookSearch() {
   const client = useQueryClient()
   const [search, setSearch] = useState<BookSearch>()
-  const result = useInfiniteQuery({
-    queryKey: bookKey(search),
-    queryFn: search
-      ? ({ pageParam, signal }) => fetchBookPage(search, pageParam, signal)
-      : skipToken,
-    initialPageParam: 1,
-    getNextPageParam: (last, _pages, page) => (last.hasNext ? page + 1 : undefined),
-    staleTime: FRESH_FOR_MS,
-    retry: false,
-    refetchOnWindowFocus: false,
-  })
+  const query = useInfiniteQuery(bookSearchOptions(search))
 
-  const books = useMemo(() => {
-    const seen = new Set<string>()
-    return result.data?.pages.flatMap((page) => uniqueBooks(page.books, seen)) ?? []
-  }, [result.data])
+  function runSearch(next: BookSearch | undefined) {
+    setSearch(next)
+    if (!next) return
 
-  const { fetchNextPage, hasNextPage, isFetching } = result
-  const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetching) void fetchNextPage({ cancelRefetch: false })
-  }, [fetchNextPage, hasNextPage, isFetching])
+    const { queryKey } = bookSearchOptions(next)
+    const cached = client.getQueryState(queryKey)
+    if (!cached || cached.fetchStatus !== 'idle') return
 
-  function runSearch(next: BookSearch) {
-    const key = bookKey(next)
-    const cached = client.getQueryState<InfiniteData<BookPage, number>>(key)
-    const expired = cached && Date.now() - cached.dataUpdatedAt >= FRESH_FOR_MS
-    // Refetching an infinite query normally refreshes every loaded page in sequence.
-    // On a fresh submission we only need page one. Keep its original timestamp.
-    if (expired && cached.fetchStatus === 'idle' && cached.data && cached.data.pages.length > 1) {
+    const expired = Date.now() - cached.dataUpdatedAt >= BOOK_STALE_TIME
+    const data = cached.data
+    if (expired && data && data.pages.length > 1) {
       client.setQueryData(
-        key,
-        {
-          pages: cached.data.pages.slice(0, 1),
-          pageParams: cached.data.pageParams.slice(0, 1),
-        },
+        queryKey,
+        { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) },
         { updatedAt: cached.dataUpdatedAt },
       )
     }
-    if (
-      sameSearch(search, next) &&
-      !result.isFetching &&
-      (expired || result.isRefetchError || (result.isError && !result.data))
-    ) {
-      void result.refetch()
+
+    if (sameSearch(search, next) && (expired || query.isLoadingError || query.isRefetchError)) {
+      void query.refetch()
     }
-    setSearch(next)
   }
 
-  return { search, runSearch, resetSearch: () => setSearch(undefined), result, books, loadMore }
+  const { fetchNextPage, refetch } = query
+  const loadMore = useCallback(() => {
+    void fetchNextPage({ cancelRefetch: false })
+  }, [fetchNextPage])
+  const canLoadMore = query.hasNextPage && !query.isFetching && !query.isError
+  const retry = query.isFetchNextPageError ? loadMore : () => void refetch()
+
+  return {
+    search,
+    runSearch,
+    results: {
+      data: query.data,
+      pending: query.isPending,
+      loadingMore: query.isFetchingNextPage,
+      loadMore: canLoadMore ? loadMore : undefined,
+      error: query.error && {
+        message: query.error.message,
+        nextPage: query.isFetchNextPageError,
+        retry: query.isFetching ? undefined : retry,
+      },
+    },
+  }
 }

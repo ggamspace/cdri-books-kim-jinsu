@@ -88,6 +88,7 @@ React, TypeScript, React Query는 과제의 필수 기술입니다.
 │   │   └── FavoritesPage.tsx
 │   ├── components/
 │   │   ├── book/
+│   │   │   ├── FavoritesProvider.tsx  # 검색 결과와 찜 화면에서 공유하는 찜 상태
 │   │   │   ├── BookList/          # 가상 목록과 상세보기 위치 보정
 │   │   │   ├── BookRow/
 │   │   │   │   ├── BookRow.tsx
@@ -100,16 +101,15 @@ React, TypeScript, React Query는 과제의 필수 기술입니다.
 │   │   │   ├── SearchForm/        # 일반 검색과 상세검색
 │   │   │   ├── SearchHistory/     # 최근 검색 기록
 │   │   │   ├── TargetSelect/      # 상세검색 조건 선택
-│   │   │   ├── SearchResults/     # 검색 결과와 로딩·오류 처리
-│   │   │   └── advancedField.module.css
+│   │   │   └── SearchResults/     # 검색 결과와 로딩·오류 처리
 │   │   └── common/                # 버튼, 아이콘, 결과 요약, 추가 로딩 등
-│   ├── hooks/                     # 검색 캐시, 가상화, 찜, 기록, 화면별 스크롤
-│   ├── api/books.ts               # 페이지 요청과 응답 검증
+│   ├── hooks/                     # 검색 캐시, 가상화, 검색 기록, 화면별 스크롤
+│   ├── api/books.ts               # 검색 쿼리 설정, 페이지 요청과 응답 검증
 │   ├── books.ts                   # 도서 타입, 검색 조건 비교, 중복 제거
 │   ├── storage.ts                 # 저장 데이터 검증과 검색 기록 규칙
 │   ├── utils/                     # 금액·건수 표기와 링크 검사
 │   └── styles/
-│       ├── variables.css          # 색상, 모서리 반경, 버튼과 행 크기
+│       ├── variables.css          # 색상, 모서리 반경, 기본 버튼 높이
 │       └── global.css             # 기본 글꼴, 포커스, 입력 안내 문구
 ├── server/books.ts                # 요청 검증, 카카오 인증과 응답 변환
 ├── vite.config.ts                 # 개발·미리보기 서버에 API 연결
@@ -118,10 +118,10 @@ React, TypeScript, React Query는 과제의 필수 기술입니다.
 
 ### 컴포넌트와 스타일을 찾는 방법
 
-전용 스타일이 있는 컴포넌트는 [BookRow.tsx](./src/components/book/BookRow/BookRow.tsx)와 [BookRow.module.css](./src/components/book/BookRow/BookRow.module.css)처럼 같은 폴더에 둡니다. 여러 컴포넌트가 공유하는 규칙은 용도별로 분리하고 CSS Modules의 `composes`로 가져옵니다.
+전용 스타일이 있는 컴포넌트는 [BookRow.tsx](./src/components/book/BookRow/BookRow.tsx)와 [BookRow.module.css](./src/components/book/BookRow/BookRow.module.css)처럼 같은 폴더에 둡니다.
 
-- [bookLayout.module.css](./src/components/book/bookLayout.module.css)는 도서 행과 로딩 표시의 열 너비와 모바일 배치를 맞춥니다. 가격 글꼴이나 할인 표시 간격은 [BookPrice.module.css](./src/components/book/BookPrice/BookPrice.module.css)에서 조정합니다.
-- [advancedField.module.css](./src/components/search/advancedField.module.css)는 상세검색 입력란과 조건 선택 버튼의 높이, 밑줄, 포커스 스타일을 공유합니다. 선택 목록의 모양은 [TargetSelect.module.css](./src/components/search/TargetSelect/TargetSelect.module.css)에서 조정합니다.
+- 도서 행과 로딩 화면은 [bookLayout.module.css](./src/components/book/bookLayout.module.css)를 함께 씁니다. `grid-template-areas`에서 화면 너비에 따라 표지, 제목, 가격, 버튼이 어디에 놓이는지 볼 수 있습니다. 가격 글꼴이나 할인 표시 간격은 [BookPrice.module.css](./src/components/book/BookPrice/BookPrice.module.css)에서 조정합니다.
+- 상세검색 입력란과 조건 선택 버튼의 높이, 밑줄, 포커스는 [SearchForm.module.css](./src/components/search/SearchForm/SearchForm.module.css)에서 함께 관리합니다. 선택 목록의 모양은 [TargetSelect.module.css](./src/components/search/TargetSelect/TargetSelect.module.css)에서 조정합니다.
 
 ## 상태 관리 및 API 연동
 
@@ -130,9 +130,9 @@ React, TypeScript, React Query는 과제의 필수 기술입니다.
 출판사로 `민음사`를 검색하면 브라우저는 `/api/books?query=민음사&page=1&target=publisher`로 요청합니다.
 
 1. [SearchForm](./src/components/search/SearchForm/SearchForm.tsx)은 입력 중인 값과 제출한 검색 조건을 구분합니다. 제출 시 앞뒤 공백을 제거하고, 빈 입력이면 진행 중인 검색을 취소한 뒤 결과와 조건을 초기화합니다.
-2. [useBookSearch](./src/hooks/useBookSearch.ts)는 `['books', 검색어, 검색 대상]`을 캐시 키로 사용합니다. 같은 `민음사`를 일반 검색과 출판사 검색에 각각 입력해도 결과가 섞이지 않습니다.
+2. [useBookSearch](./src/hooks/useBookSearch.ts)는 [bookSearchOptions](./src/api/books.ts)에서 정한 `['books', { query, target }]`으로 캐시를 구분합니다. 같은 `민음사`를 일반 검색과 출판사 검색에 각각 입력해도 결과가 섞이지 않습니다.
 3. [fetchBookPage](./src/api/books.ts)가 페이지 번호와 검색 조건을 전달합니다. [서버](./server/books.ts)는 요청을 검증하고 카카오로 보낼 때만 인증 헤더를 붙입니다. 각 페이지 요청에 카카오 API를 한 번 호출합니다.
-4. [SearchPage](./src/pages/SearchPage.tsx)는 첫 응답의 `meta.total_count`를 총건수로 유지합니다. [BookList](./src/components/book/BookList/BookList.tsx)는 ISBN을 우선하는 도서 ID로 행을 구분합니다. 서버가 페이지 안의 중복을, 화면이 페이지 사이의 중복을 제거합니다.
+4. [collectBooks](./src/api/books.ts)는 첫 페이지의 총건수를 유지하고 여러 페이지에서 중복된 도서를 한 번만 담습니다. [BookList](./src/components/book/BookList/BookList.tsx)는 ISBN을 우선하는 도서 ID로 행을 구분합니다.
 
 일반 검색은 `target`을 생략합니다. 상세검색은 제목에 `title`, 저자명에 `person`, 출판사에 `publisher`를 지정합니다. 저자명은 카카오 인명 검색 결과를 사용하므로 이름 일부로 찾기 어려울 때는 전체 이름을 입력해 보세요.
 
@@ -140,7 +140,7 @@ React, TypeScript, React Query는 과제의 필수 기술입니다.
 
 - **검색 결과**는 마지막 갱신 후 60초 동안 캐시에서 재사용합니다. 오래된 조건을 다시 제출하면 첫 페이지만 남기고 갱신해 이전에 읽은 모든 페이지를 다시 요청하는 일을 줄입니다.
 - **검색 기록**은 [useSearchHistory](./src/hooks/useSearchHistory.ts)에서 관리합니다. 같은 검색어와 조건을 다시 제출하면 기존 기록을 맨 앞으로 옮깁니다.
-- **찜 목록**은 [useFavorites](./src/hooks/useFavorites.ts)에서 찜한 시점의 도서 정보를 저장합니다. [usePersistentList](./src/hooks/usePersistentList.ts)가 검색 기록과 찜 목록을 `localStorage`에 저장하고 같은 출처의 다른 탭과 동기화합니다. 저장에 실패하면 현재 탭에서만 유지된다고 안내합니다.
+- **찜 목록**은 [FavoritesProvider](./src/components/book/FavoritesProvider.tsx)에서 찜한 시점의 도서 정보를 저장합니다. 표지의 하트 버튼과 찜 화면은 `useFavorites()`로 같은 목록을 읽습니다. [usePersistentList](./src/hooks/usePersistentList.ts)가 검색 기록과 찜 목록을 `localStorage`에 저장하고 같은 출처의 다른 탭과 동기화합니다. 저장에 실패하면 현재 탭에서만 유지된다고 안내합니다.
 
 ## 성능 최적화 및 측정 결과
 
@@ -157,8 +157,8 @@ npm run measure:list
 | 측정 항목 | 전체 목록 | 가상화 적용 |
 | --- | ---: | ---: |
 | 렌더링한 도서 행 | 500개 | 13개 |
-| 초기 렌더링 시간 | 79.69 ms | 4.80 ms |
-| 추가 힙 사용량 | 45.51 MiB | 1.30 MiB |
+| 초기 렌더링 시간 | 74.19 ms | 4.61 ms |
+| 추가 힙 사용량 | 43.90 MiB | 1.25 MiB |
 
 macOS(Apple M5), Node.js 22.14.0, jsdom 환경에서 행 높이를 100px로 고정하고 한 번 예열한 뒤 5회 측정했습니다. 시간과 추가 힙 사용량은 중앙값입니다. 네트워크 요청, 실제 브라우저의 레이아웃 계산과 화면 그리기, 스크롤 중의 성능은 측정 범위에서 제외했습니다.
 

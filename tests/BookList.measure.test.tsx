@@ -1,5 +1,6 @@
 import { cleanup, render } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
+import { FavoritesProvider } from '../src/components/book/FavoritesProvider'
 import { BookList } from '../src/components/book/BookList/BookList'
 
 function median(values: number[]) {
@@ -40,14 +41,9 @@ test.skipIf(!global.gc)(
           global.gc!()
           const before = process.memoryUsage().heapUsed
           const start = performance.now()
-          const view = render(
-            <BookList
-              books={books}
-              total={books.length}
-              favorites={new Set()}
-              onToggle={() => {}}
-            />,
-          )
+          const view = render(<BookList books={books} total={books.length} />, {
+            wrapper: FavoritesProvider,
+          })
           const duration = performance.now() - start
           global.gc!()
           const memory = (process.memoryUsage().heapUsed - before) / (1024 * 1024)

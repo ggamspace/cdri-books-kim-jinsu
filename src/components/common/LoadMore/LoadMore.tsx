@@ -12,7 +12,6 @@ export function LoadMore({ onLoad }: { onLoad: () => void }) {
     const element = marker.current
     if (!visible || !automatic || !element) return
 
-    // Observe once per batch, including a page containing only duplicates.
     let active = true
     const observer = new IntersectionObserver(
       (entries) => {

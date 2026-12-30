@@ -23,14 +23,14 @@ export function TargetSelect({ value, onChange }: TargetSelectProps) {
 
   return (
     <div
-      className={styles.targetSelect}
+      className={styles.select}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
       }}
     >
       <button
         ref={trigger}
-        className={styles.targetTrigger}
+        className={styles.trigger}
         type="button"
         aria-label={`검색 조건 ${TARGET_LABELS[value]}`}
         aria-expanded={open}
@@ -44,7 +44,7 @@ export function TargetSelect({ value, onChange }: TargetSelectProps) {
         <Chevron size={12} />
       </button>
       {open && (
-        <ul className={styles.targetOptions} aria-label="검색 조건" id={id}>
+        <ul className={styles.options} aria-label="검색 조건" id={id}>
           {targets.map((target) => (
             <li key={target}>
               <button

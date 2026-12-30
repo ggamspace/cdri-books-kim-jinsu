@@ -38,7 +38,6 @@
   padding: 9px 0;
   white-space: nowrap;
   font-size: 20px;
-  font-weight: 500;
 }
 
 .siteHeader nav a[aria-current]::after {
@@ -83,12 +82,15 @@
     grid-template-columns: 1fr auto;
     padding: 0 24px;
   }
+
   .brand {
     font-size: 19px;
   }
+
   .siteHeader nav a {
     font-size: 16px;
   }
+
   .workspace {
     margin-top: 66px;
   }
@@ -101,9 +103,11 @@
     gap: 6px;
     padding: 19px 16px 8px;
   }
+
   .brand {
     justify-self: center;
   }
+
   .workspace {
     width: calc(100% - 32px);
     margin-top: 45px;

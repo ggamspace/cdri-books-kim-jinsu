@@ -1,5 +1,5 @@
-.rowPrice {
-  composes: price from '../bookLayout.module.css';
+.price {
+  grid-area: price;
   line-height: 26px;
   text-align: right;
   white-space: nowrap;
@@ -38,21 +38,21 @@
 }
 
 @media (max-width: 960px) {
-  .rowPrice {
+  .price {
     padding-right: 12px;
     font-size: 16px;
   }
 }
 
 @media (max-width: 760px) {
-  .rowPrice {
+  .price {
     padding-right: 4px;
     font-size: 14px;
   }
 }
 
 @media (max-width: 530px) {
-  .rowPrice {
+  .price {
     padding-right: 0;
   }
 }

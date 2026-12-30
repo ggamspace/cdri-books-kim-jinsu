@@ -15,7 +15,6 @@ export default [
         babelOptions: { parserOpts: { plugins: ['typescript', 'jsx'] } },
       },
     },
-    // TypeScript checks declarations, imports and unused parameters in these files.
     rules: { 'no-undef': 'off', 'no-unused-vars': 'off' },
   },
   {

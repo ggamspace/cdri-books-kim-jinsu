@@ -6,7 +6,7 @@ export function BookPrice({ book, detailed = false }: { book: Book; detailed?: b
   const displayPrice = formatPrice(book.salePrice ?? book.price)
   const discounted = book.salePrice !== null && book.price !== null && book.salePrice < book.price
 
-  if (!detailed) return <strong className={styles.rowPrice}>{displayPrice}</strong>
+  if (!detailed) return <strong className={styles.price}>{displayPrice}</strong>
   return (
     <dl className={styles.details}>
       {discounted && (
