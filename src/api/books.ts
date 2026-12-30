@@ -27,6 +27,7 @@ export function bookSearchOptions(search?: BookSearch) {
     staleTime: BOOK_STALE_TIME,
     retry: false,
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 }
 

@@ -15,10 +15,16 @@ type SearchResultsProps = {
 
 export function SearchResults({ search, results }: SearchResultsProps) {
   if (!search) return <EmptyState>검색된 결과가 없습니다.</EmptyState>
-  if (results.pending) return <BookSkeleton />
+  if (results.loading) return <BookSkeleton />
 
   const { data, error, loadMore } = results
+  const offlineNotice = results.paused && (
+    <p className={data ? styles.pagingStatus : styles.resultMessage} role="status">
+      오프라인 상태입니다. 인터넷에 연결되면 검색을 이어갑니다.
+    </p>
+  )
   if (!data) {
+    if (offlineNotice) return offlineNotice
     return (
       <div className={styles.resultMessage}>
         <p role="alert">{error?.message || '검색 결과를 불러오지 못했습니다.'}</p>
@@ -45,7 +51,8 @@ export function SearchResults({ search, results }: SearchResultsProps) {
           도서를 더 불러오고 있습니다.
         </p>
       )}
-      {error && (
+      {offlineNotice}
+      {!results.paused && error && (
         <div className={styles.pagingStatus}>
           <p role="alert">
             {!error.nextPage && '저장된 결과를 표시하고 있습니다. '}

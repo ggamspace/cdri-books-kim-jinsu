@@ -77,6 +77,12 @@
   }
 }
 
+@media (760px < width < 1120px) {
+  .siteHeader {
+    column-gap: 24px;
+  }
+}
+
 @media (max-width: 760px) {
   .siteHeader {
     grid-template-columns: 1fr auto;

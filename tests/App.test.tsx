@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -70,6 +70,7 @@ function start() {
 
 afterEach(() => {
   cleanup()
+  onlineManager.setOnline(true)
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   localStorage.clear()
@@ -386,6 +387,69 @@ test('같은 검색을 갱신하다 실패해도 기존 도서를 보여 주고 
   ).toEqual(['1', '2', '1', '1'])
 })
 
+test('오프라인에서는 로딩 대신 연결을 안내하고 복구 후 마지막 검색만 실행한다', async () => {
+  const { request, search } = start()
+  request.mockResolvedValueOnce(page([book('1')]))
+  onlineManager.setOnline(false)
+  await search('소설')
+  await search('과학')
+  await screen.findByText(/오프라인 상태/)
+  expect(screen.queryByText('검색 중…')).toBeNull()
+  expect(screen.queryByLabelText('도서를 검색하고 있습니다.')).toBeNull()
+  expect(request).not.toHaveBeenCalled()
+
+  onlineManager.setOnline(true)
+  await screen.findByRole('heading', { name: '도서 1' })
+  expect(screen.queryByText(/오프라인 상태/)).toBeNull()
+  expect(request).toHaveBeenCalledTimes(1)
+  expect(new URL(String(request.mock.calls[0][0]), location.href).searchParams.get('query')).toBe(
+    '과학',
+  )
+})
+
+test('다음 페이지가 연결을 기다릴 때 기존 목록을 유지하고 복구 후 한 번만 불러온다', async () => {
+  const scrollToEnd = mockScroll()
+  const { request, search } = start()
+  request
+    .mockResolvedValueOnce(page([book('1')], 2, true))
+    .mockResolvedValueOnce(page([book('2')], 2))
+  await search('소설')
+  await screen.findByRole('heading', { name: '도서 1' })
+  onlineManager.setOnline(false)
+  await scrollToEnd()
+  await screen.findByText(/오프라인 상태/)
+  expect(screen.getByRole('heading', { name: '도서 1' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: '더 보기' })).toBeNull()
+  expect(request).toHaveBeenCalledTimes(1)
+
+  onlineManager.setOnline(true)
+  await screen.findByRole('heading', { name: '도서 2' })
+  expect(screen.queryByText(/오프라인 상태/)).toBeNull()
+  expect(request).toHaveBeenCalledTimes(2)
+  expect(String(request.mock.calls[1][0])).toContain('page=2')
+})
+
+test('찜 화면에서 연결이 복구되어도 만료된 검색 결과를 다시 요청하지 않는다', async () => {
+  const { request, search, user } = start()
+  request
+    .mockResolvedValueOnce(page([book('1')], 2, true))
+    .mockResolvedValueOnce(page([book('2')], 2))
+  await search('소설')
+  await user.click(await screen.findByRole('button', { name: '더 보기' }))
+  await screen.findByRole('heading', { name: '도서 2' })
+  await user.click(screen.getByRole('link', { name: '내가 찜한 책' }))
+  await screen.findByRole('heading', { name: '내가 찜한 책' })
+  vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
+
+  await act(async () => {
+    onlineManager.setOnline(false)
+    onlineManager.setOnline(true)
+  })
+  await user.click(screen.getByRole('link', { name: '도서 검색' }))
+  await screen.findByRole('heading', { name: '도서 2' })
+  expect(request).toHaveBeenCalledTimes(2)
+})
+
 test('다른 검색을 거쳐 만료된 캐시로 돌아오면 첫 페이지만 갱신한다', async () => {
   const { request, search, user } = start()
   request
@@ -566,7 +630,7 @@ test('맨 위로 이동은 500px부터 표시하고 동작 줄이기 환경에�
   expect(screen.queryByRole('button', { name: '맨 위로 이동' })).toBeNull()
 })
 
-test('500권을 받은 목록도 스크롤 위치에 가까운 행만 렌더링한다', () => {
+function renderVirtualList() {
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -577,11 +641,17 @@ test('500권을 받은 목록도 스크롤 위치에 가까운 행만 렌더링�
   )
   vi.stubGlobal('scrollTo', vi.fn())
   vi.stubGlobal('scrollY', 0)
-  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() =>
+    window.innerWidth <= 530 ? 125 : 100,
+  )
   const books = Array.from({ length: 500 }, (_, i) => book(String(i + 1)))
-  const { container } = render(<BookList books={books} total={500} />, {
+  return render(<BookList books={books} total={500} />, {
     wrapper: FavoritesProvider,
   })
+}
+
+test('500권을 받은 목록도 스크롤 위치에 가까운 행만 렌더링한다', () => {
+  const { container } = renderVirtualList()
   expect(screen.getByRole('heading', { name: '도서 1' })).toBeTruthy()
   expect(container.querySelectorAll('li').length).toBeLessThanOrEqual(20)
   vi.stubGlobal('scrollY', 25_000)
@@ -594,4 +664,29 @@ test('500권을 받은 목록도 스크롤 위치에 가까운 행만 렌더링�
   expect(screen.queryByRole('heading', { name: '도서 1' })).toBeNull()
   expect(container.querySelectorAll('li').length).toBeLessThanOrEqual(20)
   expect(container.querySelector('ul')?.style.height).toBe('50000px')
+})
+
+test('모바일에서 화면 너비가 바뀌어도 읽던 도서와 행 안의 위치를 유지한다', () => {
+  vi.stubGlobal('innerWidth', 420)
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(388)
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(62_800)
+  vi.spyOn(HTMLUListElement.prototype, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, 300 - window.scrollY, 388, 62_500),
+  )
+  renderVirtualList()
+  vi.stubGlobal('scrollY', 300 + 28 * 125 + 32)
+  act(() => {
+    window.dispatchEvent(new Event('scroll'))
+  })
+  vi.mocked(window.scrollTo).mockClear()
+  vi.stubGlobal('innerWidth', 410)
+  act(() => {
+    window.dispatchEvent(new Event('resize'))
+  })
+  expect(window.scrollTo).not.toHaveBeenCalled()
+  vi.stubGlobal('innerWidth', 768)
+  act(() => {
+    window.dispatchEvent(new Event('resize'))
+  })
+  expect(window.scrollTo).toHaveBeenCalledWith({ top: 300 + 28 * 100 + 32, behavior: 'instant' })
 })

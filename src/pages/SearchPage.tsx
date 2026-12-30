@@ -12,7 +12,7 @@ export function SearchPage() {
       <SearchForm hasAdvancedSearch={Boolean(search?.target)} onSearch={runSearch} />
       <Count
         label="도서 검색 결과"
-        pending={Boolean(search && results.pending)}
+        pending={results.loading}
         total={search ? results.data?.total : 0}
         detail={search?.target ? `${TARGET_LABELS[search.target]} · ${search.query}` : undefined}
       />

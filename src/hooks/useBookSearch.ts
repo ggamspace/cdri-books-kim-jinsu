@@ -35,7 +35,7 @@ export function useBookSearch() {
   const loadMore = useCallback(() => {
     void fetchNextPage({ cancelRefetch: false })
   }, [fetchNextPage])
-  const canLoadMore = query.hasNextPage && !query.isFetching && !query.isError
+  const canLoadMore = query.hasNextPage && query.fetchStatus === 'idle' && !query.isError
   const retry = query.isFetchNextPageError ? loadMore : () => void refetch()
 
   return {
@@ -43,7 +43,8 @@ export function useBookSearch() {
     runSearch,
     results: {
       data: query.data,
-      pending: query.isPending,
+      loading: query.isLoading,
+      paused: query.isPaused,
       loadingMore: query.isFetchingNextPage,
       loadMore: canLoadMore ? loadMore : undefined,
       error: query.error && {
